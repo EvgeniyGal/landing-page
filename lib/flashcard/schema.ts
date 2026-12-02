@@ -11,7 +11,7 @@ export const generatedCardSchema = z.object({
 
 export type GeneratedCard = z.infer<typeof generatedCardSchema>;
 
-export const OPENAI_CARD_JSON_SCHEMA = {
+export const CARD_JSON_SCHEMA = {
   name: "flashcard",
   strict: true,
   schema: {

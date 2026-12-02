@@ -11,7 +11,7 @@ export default async function UsersPage() {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-2xl font-semibold">Users</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Invite accounts, change roles, and generate Telegram connect links.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Invite accounts, change roles, and enable or disable users.</p>
       </div>
       <InviteUserForm />
       <UsersTable users={users} />

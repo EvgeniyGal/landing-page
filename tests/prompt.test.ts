@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildGenerationPrompt } from "../lib/flashcard/prompt";
-import { buildPlainTextMessages, isChatModelId } from "../lib/openai/generate";
+import { OPENROUTER_FREE_MODEL, isOpenRouterConfigured } from "../lib/openrouter/config";
 
 test("buildGenerationPrompt replaces {{word}}", () => {
   const result = buildGenerationPrompt("Define {{word}} clearly.", "abolish");
@@ -14,19 +14,13 @@ test("buildGenerationPrompt appends the word when no placeholder exists", () => 
   assert.match(result, /Word: jump-verb/);
 });
 
-test("buildPlainTextMessages uses only the admin prompt as a user message", () => {
-  const messages = buildPlainTextMessages("Define {{word}} clearly.", "abolish");
-  assert.deepEqual(messages, [{ role: "user", content: "Define abolish clearly." }]);
-  assert.equal(
-    messages.some((message) => message.content.toLowerCase().includes("json")),
-    false,
-  );
+test("OPENROUTER_FREE_MODEL uses the free models router", () => {
+  assert.equal(OPENROUTER_FREE_MODEL, "openrouter/free");
 });
 
-test("isChatModelId keeps chat models and drops audio/image ids", () => {
-  assert.equal(isChatModelId("gpt-4.1"), true);
-  assert.equal(isChatModelId("o3-mini"), true);
-  assert.equal(isChatModelId("gpt-4o-audio-preview"), false);
-  assert.equal(isChatModelId("dall-e-3"), false);
-  assert.equal(isChatModelId("text-embedding-3-large"), false);
+test("isOpenRouterConfigured is false without env key", () => {
+  const key = process.env.OPENROUTER_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
+  assert.equal(isOpenRouterConfigured(), false);
+  if (key) process.env.OPENROUTER_API_KEY = key;
 });

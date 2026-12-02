@@ -13,10 +13,10 @@ export function PromptForm({ prompt }: { prompt: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Telegram prompt</CardTitle>
+        <CardTitle>Generation prompt</CardTitle>
         <CardDescription>
-          Instructions for the Telegram reply. OpenAI returns plain text from this prompt (no JSON). Use {"{{word}}"} to
-          place the user text, or it will be appended automatically.
+          Instructions for structured flashcard generation. Use {"{{word}}"} to place the learner text,
+          or it will be appended automatically.
         </CardDescription>
       </CardHeader>
       <CardContent>

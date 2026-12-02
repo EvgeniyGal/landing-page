@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test:contact": "tsx --test tests/contact.test.ts",
     "test:seo": "tsx --test tests/seo.test.ts",
-    "test:platform": "tsx --test tests/encryption.test.ts tests/prompt.test.ts tests/telegram.test.ts tests/flashcard.test.ts",
+    "test:platform": "tsx --test tests/encryption.test.ts tests/prompt.test.ts tests/flashcard.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed-admin": "tsx --env-file=.env.local scripts/seed-admin.ts"

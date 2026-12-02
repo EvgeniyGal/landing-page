@@ -8,7 +8,6 @@ import { dichopticLetters, dichopticSyllables } from "../lib/anaglyph/render";
 import { segmentLetters, segmentSyllables } from "../lib/anaglyph/segment";
 import { advanceStudyQueue, splitDueQueue } from "../lib/srs/queue";
 import { newCardSchedule, previewIntervals, scheduleReview } from "../lib/srs/sm2";
-import { parseTtsCallback, ttsCallbackData } from "../lib/telegram/parse";
 
 const sample = {
   word: "abolish",
@@ -239,13 +238,6 @@ test("segmentSyllables keeps punctuation neutral", () => {
     rightHue: 180,
     rightLightness: 50,
   }).some((segment) => segment.kind === "content"));
-});
-
-test("TTS callback round-trips a card id and kind", () => {
-  const id = "11111111-1111-1111-1111-111111111111";
-  const data = ttsCallbackData(id, "example_2");
-  assert.deepEqual(parseTtsCallback(data), { flashcardId: id, kind: "example_2" });
-  assert.equal(parseTtsCallback("nope"), null);
 });
 
 test("isTtsConfigured is false without env keys", () => {

@@ -11,7 +11,7 @@ export default async function PromptPage() {
       <div>
         <h1 className="font-display text-2xl font-semibold">Flashcard prompt</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          This prompt is sent to OpenAI when a linked user sends a word to Telegram. The bot replies with that plain text.
+          This prompt is sent to OpenRouter when a learner generates a flashcard from a word or phrase.
         </p>
       </div>
       <PromptForm prompt={settings.flashcardPrompt} />

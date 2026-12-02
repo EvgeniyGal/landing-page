@@ -4,11 +4,10 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { addDuration, generateToken, hashToken, INVITE_TTL_MS, TELEGRAM_LINK_TTL_MS } from "@/lib/crypto/tokens";
+import { addDuration, generateToken, hashToken, INVITE_TTL_MS } from "@/lib/crypto/tokens";
 import { getDb } from "@/lib/db";
-import { inviteTokens, telegramConnections, telegramLinkTokens, users, type UserRole, type UserStatus } from "@/lib/db/schema";
+import { inviteTokens, users, type UserRole, type UserStatus } from "@/lib/db/schema";
 import { sendInviteEmail } from "@/lib/mail/auth-emails";
-import { getSiteUrl } from "@/lib/seo";
 
 const emailSchema = z.email();
 const roleSchema = z.enum(["admin", "user"]);
@@ -108,41 +107,6 @@ export async function updateUserStatusAction(userId: string, status: UserStatus)
   return { success: true };
 }
 
-export async function disconnectTelegramAction(userId: string) {
-  await requireAdmin();
-  const db = getDb();
-  await db.delete(telegramConnections).where(eq(telegramConnections.userId, userId));
-  revalidatePath("/admin/users");
-  return { success: true };
-}
-
-export async function generateConnectLinkAction(
-  _prev: { error?: string; url?: string; userId?: string } | null,
-  formData: FormData,
-) {
-  await requireAdmin();
-  const userId = String(formData.get("userId") ?? "");
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
-    return { error: "Invalid user.", url: undefined, userId };
-  }
-
-  const db = getDb();
-  const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
-  if (!user) {
-    return { error: "User not found.", url: undefined, userId };
-  }
-
-  const token = generateToken();
-  await db.insert(telegramLinkTokens).values({
-    userId,
-    tokenHash: hashToken(token),
-    expiresAt: addDuration(TELEGRAM_LINK_TTL_MS),
-  });
-
-  const url = new URL(`/connect/telegram/${token}`, getSiteUrl()).toString();
-  return { error: undefined, url, userId };
-}
-
 export async function listUsers() {
   await requireAdmin();
   const db = getDb();
@@ -152,9 +116,6 @@ export async function listUsers() {
       email: users.email,
       role: users.role,
       status: users.status,
-      telegramUserId: telegramConnections.telegramUserId,
-      telegramUsername: telegramConnections.telegramUsername,
     })
-    .from(users)
-    .leftJoin(telegramConnections, eq(telegramConnections.userId, users.id));
+    .from(users);
 }

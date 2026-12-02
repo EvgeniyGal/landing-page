@@ -27,7 +27,7 @@ cp .env.example .env.local
 - `AUTH_SECRET`
 - `AUTH_URL`
 - `APP_ENCRYPTION_KEY`
-- `TELEGRAM_WEBHOOK_SECRET`
+- `OPENROUTER_API_KEY`
 - `BOOTSTRAP_ADMIN_EMAIL`
 - `BOOTSTRAP_ADMIN_PASSWORD`
 
@@ -59,8 +59,8 @@ npm run test:platform
 
 - Sign in at `/login` (admin only dashboard at `/admin`)
 - Invite users by email; they activate at `/invite/[token]`
-- Save a Telegram bot token and OpenAI key in the admin settings
-- Generate a Telegram connection link per user; the bot webhook is `/api/telegram/webhook`
+- Set `OPENROUTER_API_KEY` for flashcard generation (uses `openrouter/free`)
+- Edit the generation prompt under Admin → Prompt
 
 ## Contact Flow
 

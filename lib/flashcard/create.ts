@@ -1,18 +1,21 @@
-import { decryptSecret } from "@/lib/crypto/encryption";
 import { getDb } from "@/lib/db";
 import { flashcards } from "@/lib/db/schema";
 import { getOrCreateSettings } from "@/lib/db/settings";
 import { getDeckForUser, getOrCreateDefaultDeck } from "@/lib/flashcard/decks";
 import { formatFlashcardText, stripDuplicatePosPrefix } from "@/lib/flashcard/format";
-import { generateFlashcardContent } from "@/lib/openai/generate";
+import { OPENROUTER_FREE_MODEL, isOpenRouterConfigured } from "@/lib/openrouter/config";
+import { generateFlashcardContent } from "@/lib/openrouter/generate";
 import { getUserSrsConfig } from "@/lib/srs/user-config";
 import { newCardSchedule } from "@/lib/srs/sm2";
 import type { GeneratedCard } from "@/lib/flashcard/schema";
 import type { Flashcard } from "@/lib/db/schema";
 
 async function requireGenerationSettings() {
+  if (!isOpenRouterConfigured()) {
+    return null;
+  }
   const settings = await getOrCreateSettings();
-  if (!settings.encryptedOpenaiApiKey || !settings.openaiModel || !settings.flashcardPrompt.trim()) {
+  if (!settings.flashcardPrompt.trim()) {
     return null;
   }
   return settings;
@@ -26,10 +29,7 @@ export async function generateFlashcardPreviewForUser(input: {
     return { ok: false as const, reason: "not_configured" as const };
   }
 
-  const apiKey = decryptSecret(settings.encryptedOpenaiApiKey!);
   const card = await generateFlashcardContent({
-    apiKey,
-    model: settings.openaiModel!,
     prompt: settings.flashcardPrompt,
     word: input.word,
   });
@@ -62,9 +62,9 @@ export async function createFlashcardFromContentForUser(input: {
   const srsConfig = await getUserSrsConfig(input.userId);
   const schedule = newCardSchedule(new Date(), srsConfig);
   const settings = await getOrCreateSettings();
-  const model = input.model ?? settings.openaiModel;
+  const model = input.model ?? OPENROUTER_FREE_MODEL;
   const promptSnapshot = input.promptSnapshot ?? settings.flashcardPrompt;
-  if (!model || !promptSnapshot.trim()) {
+  if (!promptSnapshot.trim()) {
     return { ok: false as const, reason: "not_configured" as const };
   }
 
@@ -117,7 +117,7 @@ export async function createFlashcardForUser(input: {
     word: input.word,
     deckId: input.deckId,
     card: preview.card,
-    model: settings.openaiModel,
+    model: OPENROUTER_FREE_MODEL,
     promptSnapshot: settings.flashcardPrompt,
   });
 }

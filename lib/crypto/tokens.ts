@@ -14,4 +14,3 @@ export function addDuration(ms: number, from = new Date()): Date {
 
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const RESET_TTL_MS = 60 * 60 * 1000;
-export const TELEGRAM_LINK_TTL_MS = 24 * 60 * 60 * 1000;

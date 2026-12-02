@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, KeyRound, LayoutDashboard, LogOut, MessageSquareText, Users } from "lucide-react";
+import { KeyRound, LayoutDashboard, LogOut, MessageSquareText, Users } from "lucide-react";
 import { logoutAction } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const nav = [
   { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/bot", label: "Bot", icon: Bot },
-  { href: "/admin/openai", label: "OpenAI", icon: KeyRound },
+  { href: "/admin/openrouter", label: "OpenRouter", icon: KeyRound },
   { href: "/admin/prompt", label: "Prompt", icon: MessageSquareText },
 ];
 
